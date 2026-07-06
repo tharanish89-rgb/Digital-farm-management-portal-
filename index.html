@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioFarm - Digital Farm Management Suite</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js CDN for visual reports -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <!-- Farm Leaf Icon SVG -->
+            <svg viewBox="0 0 24 24">
+                <path d="M17 8C8 10 5.9 16.12 6 21c0 .55.45 1 1 1 4.88-.1 11-2.2 13-11.2a1 1 0 0 0-1.02-1.22z" fill="#74c69d"/>
+                <path d="M16 2.03A1 1 0 0 0 14.8.9a11 11 0 0 0-11 11c0 1.25.26 2.44.73 3.53a1 1 0 0 0 1.63.26C9.37 12.5 13.5 7.13 16 2.03z" fill="#2d6a4f"/>
+            </svg>
+            <span>BioFarm</span>
+        </div>
+
+        <ul class="sidebar-menu">
+            <li class="sidebar-menu-item active" data-view="dashboard">
+                <a href="#dashboard">
+                    <!-- Dashboard icon -->
+                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item" data-view="farm-info">
+                <a href="#farm-info">
+                    <!-- Home icon -->
+                    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span>Farm Profile</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item" data-view="crops">
+                <a href="#crops">
+                    <!-- Crop registry leaf icon -->
+                    <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span>Crop & Harvest</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item" data-view="operations">
+                <a href="#operations">
+                    <!-- Tractor activity icon -->
+                    <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 1.17z"/><path d="M10.14 14.14L3 21.28m7.14-7.14a4 4 0 1 0-5.66-5.66 4 4 0 0 0 5.66 5.66z"/></svg>
+                    <span>Operations Logs</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item" data-view="resources">
+                <a href="#resources">
+                    <!-- Resource hand/bag icon -->
+                    <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <span>Care & Labor</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item" data-view="finances">
+                <a href="#finances">
+                    <!-- dollar sign icon -->
+                    <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span>Financial Ledger</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item" data-view="data-manager">
+                <a href="#data-manager">
+                    <!-- Database icon -->
+                    <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+                    <span>Data Manager</span>
+                </a>
+            </li>
+        </ul>
+
+        <!-- Dark/Light Theme Switcher -->
+        <div class="theme-toggle-container">
+            <button id="theme-toggle-btn" class="btn-toggle">
+                <svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2">
+                    <path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                </svg>
+                <span>Dark Theme</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Workspace Container -->
+    <main class="main-wrapper">
+        
+        <!-- Header status bar -->
+        <header class="topbar">
+            <div class="topbar-title">
+                <h1 id="topbar-farm-name">Emerald Fields Farm</h1>
+            </div>
+            <div class="topbar-stats">
+                <div class="topbar-stat-item">
+                    <span>Farm Area:</span>
+                    <span class="value" id="topbar-area">120 acres</span>
+                </div>
+                <div class="topbar-stat-item">
+                    <span>Soil Profile:</span>
+                    <span class="value" id="topbar-soil">Silty Clay Loam</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Content Body -->
+        <div class="content-body">
+            
+            <!-- PANEL 1: DASHBOARD -->
+            <section id="dashboard-panel" class="view-panel active">
+                <div class="dashboard-grid">
+                    <div class="metric-card">
+                        <div class="metric-info">
+                            <h3>Financial Net Flow</h3>
+                            <div class="metric-value" id="dash-net-profit">$0.00</div>
+                            <span class="metric-change positive">+ positive net flow</span>
+                        </div>
+                        <div class="metric-icon">
+                            <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-info">
+                            <h3>Active Crop Varieties</h3>
+                            <div class="metric-value" id="dash-active-crops">0</div>
+                            <span class="metric-change" id="dash-crops-sub">0 of 0 acres active</span>
+                        </div>
+                        <div class="metric-icon" style="background-color: rgba(64, 145, 108, 0.1); color: #40916c;">
+                            <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-info">
+                            <h3>Farm Location</h3>
+                            <div class="metric-value" id="dash-total-area" style="font-size: 1.35rem; margin-top: 5px; margin-bottom: 5px;">120 ac</div>
+                            <span class="metric-change" id="dash-location" style="color: var(--text-light)">Oregon, USA</span>
+                        </div>
+                        <div class="metric-icon" style="background-color: rgba(244, 162, 97, 0.1); color: var(--accent-orange);">
+                            <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-info">
+                            <h3>Scheduled Logging Alerts</h3>
+                            <div class="metric-value" id="dash-pending-actions">0</div>
+                            <span class="metric-change positive">Logs registered</span>
+                        </div>
+                        <div class="metric-icon" style="background-color: rgba(230, 57, 70, 0.1); color: var(--danger);">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Graphs & Analytics Section -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-card-header">
+                            <h2>Financial Ledger Analysis</h2>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="financialChartCanvas"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-card-header">
+                            <h2>Active Crops By Cultivated Area</h2>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="cropDistributionCanvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANEL 2: FARM PROFILE -->
+            <section id="farm-info-panel" class="view-panel">
+                <div class="section-card">
+                    <div class="section-header">
+                        <div class="section-header-left">
+                            <h2>Farm General Information</h2>
+                            <p>Configure structural profile details of your agricultural operation.</p>
+                        </div>
+                    </div>
+                    <form id="farm-info-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="farm-name">Farm Name</label>
+                                <input type="text" id="farm-name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="farm-owner">Owner Name / Operator</label>
+                                <input type="text" id="farm-owner" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="farm-id">Farm Identification ID</label>
+                                <input type="text" id="farm-id" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="farm-location">Geographic Location</label>
+                                <input type="text" id="farm-location" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="farm-area">Total Farm Area (Acres)</label>
+                                <input type="number" step="0.1" id="farm-area" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="farm-soil">Soil Texture / Type</label>
+                                <input type="text" id="farm-soil" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="farm-water">Primary Water Source</label>
+                                <input type="text" id="farm-water" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                            Save Farm Profile
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- PANEL 3: CROP & HARVEST REGISTRY -->
+            <section id="crops-panel" class="view-panel">
+                <div class="tabs-container">
+                    <ul class="tabs-list">
+                        <li><button class="tab-btn active" data-group="crops" data-target="crops-registry-tab">2. Crop Details</button></li>
+                        <li><button class="tab-btn" data-group="crops" data-target="crops-harvest-tab">9. Harvest Details</button></li>
+                    </ul>
+                </div>
+
+                <!-- Tab A: Crop Details -->
+                <div id="crops-registry-tab" class="tab-content" data-group="crops">
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-header-left">
+                                <h2>Cultivated Crops Registry</h2>
+                                <p>Track types of plants seeded, area dimensions, and estimated harvest dates.</p>
+                            </div>
+                            <button class="btn btn-primary" onclick="showAddCropModal()">+ Add Crop Entry</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Crop Name</th>
+                                        <th>Variety</th>
+                                        <th>Planting Date</th>
+                                        <th>Expected Harvest Date</th>
+                                        <th>Area Cultivated</th>
+                                        <th>Seed Quantity Used</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="crops-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab B: Harvest details -->
+                <div id="crops-harvest-tab" class="tab-content" data-group="crops" style="display:none;">
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-header-left">
+                                <h2>Harvest Yield Records</h2>
+                                <p>Log final yields, grades, storage facilities, and production metrics.</p>
+                            </div>
+                            <button class="btn btn-primary" onclick="showAddHarvestModal()">+ Log Crop Harvest</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Harvest Date</th>
+                                        <th>Crop Name</th>
+                                        <th>Variety</th>
+                                        <th>Crop Yield</th>
+                                        <th>Quality Grade</th>
+                                        <th>Storage Location</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="harvest-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANEL 4: OPERATIONS LOGS (Field ops, Irrigation, Machinery) -->
+            <section id="operations-panel" class="view-panel">
+                <div class="tabs-container">
+                    <ul class="tabs-list">
+                        <li><button class="tab-btn active" data-group="ops" data-target="field-ops-tab">3. Field Operations</button></li>
+                        <li><button class="tab-btn" data-group="ops" data-target="irrigation-tab">4. Irrigation Records</button></li>
+                        <li><button class="tab-btn" data-group="ops" data-target="machinery-tab">8. Machinery Usage</button></li>
+                    </ul>
+                </div>
+
+                <!-- Tab A: Field Operations -->
+                <div id="field-ops-tab" class="tab-content" data-group="ops">
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-header-left">
+                                <h2>Field Operations Log</h2>
+                                <p>Track tilling, weeding, ploughing, and general machinery activity by sector.</p>
+                            </div>
+                            <button class="btn btn-primary" onclick="showAddOperationModal()">+ Log Activity</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Activity</th>
+                                        <th>Field Name/Number</th>
+                                        <th>Equipment Used</th>
+                                        <th>Remarks</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="operations-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab B: Irrigation -->
+                <div id="irrigation-tab" class="tab-content" data-group="ops" style="display:none;">
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-header-left">
+                                <h2>Irrigation & Water Ledger</h2>
+                                <p>Manage water methods, quantities distributed, and sprinkler/drip durations.</p>
+                            </div>
+                            <button class="btn btn-primary" onclick="showAddIrrigationModal()">+ Log Irrigation Cycle</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Method</th>
+                                        <th>Water Quantity</th>
+                                        <th>Duration</th>
+                                        <th>Remarks</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="irrigation-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab C: Machinery -->
+                <div id="machinery-tab" class="tab-content" data-group="ops" style="display:none;">
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-header-left">
+                                <h2>Machinery & Tool Logs</h2>
+                                <p>Track runtime hours, fuel consumption, and maintenance checkups.</p>
+                            </div>
+                            <button class="btn btn-primary" onclick="showAddMachineryModal()">+ Log Equipment Run</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Machine Name</th>
+                                        <th>Hours Used</th>
+                                        <th>Fuel Consumption</th>
+                                        <th>Maintenance / Inspection</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="machinery-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANEL 5: CARE & LABOR (Fertilizers, Pests, Labor) -->
+            <section id="resources-panel" class="view-panel">
+                <div class="tabs-container">
+                    <ul class="tabs-list">
+                        <li><button class="tab-btn active" data-group="resources" data-target="fertilizer-tab">5. Fertilizer Application</button></li>
+                        <li><button class="tab-btn" data-group="resources" data-target="pest-tab">6. Pest & Disease Management</button></li>
+                        <li><button class="tab-btn" data-group="resources" data-target="labor-tab">7. Labor Details</button></li>
+                    </ul>
+                </div>
+
+                <!-- Tab A: Fertilizers -->
+                <div id="fertilizer-tab" class="tab-content" data-group="resources">
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-header-left">
+                                <h2>Soil & Fertilizer Application Logs</h2>
+                                <p>Manage nutrient types, methods of spray, and purchase invoice costs.</p>
+                            </div>
+                            <button class="btn btn-primary" onclick="showAddFertilizerModal()">+ Log Fertilizer application</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Fertilizer Name</th>
+                                        <th>Quantity</th>
+                                        <th>Application Method</th>
+                                        <th>Cost</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fertilizers-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab B: Pest & Diseases -->
+                <div id="pest-tab" class="tab-content" data-group="resources" style="display:none;">
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-header-left">
+                                <h2>Pest & Disease Control Log</h2>
+                                <p>Keep track of crop problems identified, chemical treatments, and results.</p>
+                            </div>
+                            <button class="btn btn-primary" onclick="showAddPestDiseaseModal()">+ Log Problem Incident</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Problem Identified</th>
+                                        <th>Treatment Used</th>
+                                        <th>Quantity Used</th>
+                                        <th>Result / Efficacy</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pestdisease-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab C: Labor details -->
+                <div id="labor-tab" class="tab-content" data-group="resources" style="display:none;">
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-header-left">
+                                <h2>Labor & Shift Details</h2>
+                                <p>Log shift sheets, tasks accomplished, hours, and pay wages.</p>
+                            </div>
+                            <button class="btn btn-primary" onclick="showAddLaborModal()">+ Log Labor Sheet</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Worker Name</th>
+                                        <th>Work Done</th>
+                                        <th>Hours Worked</th>
+                                        <th>Wage Paid</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="labor-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANEL 6: FINANCIAL LEDGER -->
+            <section id="finances-panel" class="view-panel">
+                <div class="section-card">
+                    <div class="section-header">
+                        <div class="section-header-left">
+                            <h2>10. Financial Record Ledger</h2>
+                            <p>Overview of expenditures, crop sales, balance reports, and net cashflow.</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="showAddFinanceModal()">+ Log Transaction</button>
+                    </div>
+                    <div class="table-container">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Transaction Type</th>
+                                    <th>Category Description</th>
+                                    <th>Amount</th>
+                                    <th>Running Balance</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="finances-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANEL 7: DATA MANAGER (Backup & Exports) -->
+            <section id="data-manager-panel" class="view-panel">
+                <div class="section-card">
+                    <div class="section-header">
+                        <div class="section-header-left">
+                            <h2>Backup & Synchronization</h2>
+                            <p>Export your offline app records as JSON backup files, or restore from local computer files.</p>
+                        </div>
+                    </div>
+                    <div class="backup-panel">
+                        <div class="flex-btn-group">
+                            <button class="btn btn-primary" id="export-backup-btn">
+                                <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                Export Backup (.JSON)
+                            </button>
+                            <button class="btn btn-secondary" id="import-backup-btn">
+                                <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                Restore Backup
+                            </button>
+                            <input type="file" id="import-file-input" style="display:none;" accept=".json">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <div class="section-header">
+                        <div class="section-header-left">
+                            <h2>Download Spreadsheet CSV Logs</h2>
+                            <p>Export individual record categories to open in Excel or Google Sheets.</p>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <button class="btn btn-secondary" onclick="exportTableToCSV('crops', 'crop_registry_export')">Crops CSV</button>
+                        <button class="btn btn-secondary" onclick="exportTableToCSV('operations', 'field_ops_export')">Field Ops CSV</button>
+                        <button class="btn btn-secondary" onclick="exportTableToCSV('irrigation', 'irrigation_export')">Irrigation CSV</button>
+                        <button class="btn btn-secondary" onclick="exportTableToCSV('fertilizers', 'fertilizers_export')">Fertilizers CSV</button>
+                        <button class="btn btn-secondary" onclick="exportTableToCSV('pestDisease', 'pest_disease_export')">Pests CSV</button>
+                        <button class="btn btn-secondary" onclick="exportTableToCSV('labor', 'labor_sheet_export')">Labor CSV</button>
+                        <button class="btn btn-secondary" onclick="exportTableToCSV('machinery', 'machinery_usage_export')">Machinery CSV</button>
+                        <button class="btn btn-secondary" onclick="exportTableToCSV('harvest', 'harvests_export')">Harvests CSV</button>
+                        <button class="btn btn-secondary" onclick="exportTableToCSV('finances', 'financial_ledger_export')">Financials CSV</button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Generic Modal Dialog Box Overlay -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="modal-title">Log Field Activity</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            
+            <!-- FORM 1: Crop details -->
+            <form id="crop-form" style="display:none;">
+                <input type="hidden" id="crop-form-id">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="crop-name-input">Crop Name</label>
+                        <input type="text" id="crop-name-input" required placeholder="e.g. Heirloom Carrots">
+                    </div>
+                    <div class="form-group">
+                        <label for="crop-variety-input">Variety</label>
+                        <input type="text" id="crop-variety-input" required placeholder="e.g. Nantes">
+                    </div>
+                    <div class="form-group">
+                        <label for="crop-planting-date">Planting Date</label>
+                        <input type="date" id="crop-planting-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="crop-harvest-date">Expected Harvest Date</label>
+                        <input type="date" id="crop-harvest-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="crop-area-input">Area Cultivated (Acres)</label>
+                        <input type="number" step="0.1" id="crop-area-input" required placeholder="e.g. 5">
+                    </div>
+                    <div class="form-group">
+                        <label for="crop-seed-input">Seed Quantity Used</label>
+                        <input type="text" id="crop-seed-input" required placeholder="e.g. 2 lbs or 10,000 seeds">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Record</button>
+                </div>
+            </form>
+
+            <!-- FORM 2: Field Operations -->
+            <form id="operation-form" style="display:none;">
+                <input type="hidden" id="op-form-id">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="op-date">Date</label>
+                        <input type="date" id="op-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="op-activity">Activity</label>
+                        <select id="op-activity" required>
+                            <option value="Ploughing">Ploughing</option>
+                            <option value="Tilling">Tilling</option>
+                            <option value="Seeding">Seeding</option>
+                            <option value="Weeding">Weeding</option>
+                            <option value="Pruning">Pruning</option>
+                            <option value="Fumigation">Fumigation</option>
+                            <option value="Spreading">Spreading</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="op-field">Field Name/Number</label>
+                        <input type="text" id="op-field" required placeholder="e.g. Sector 4B">
+                    </div>
+                    <div class="form-group">
+                        <label for="op-equipment">Equipment Used</label>
+                        <input type="text" id="op-equipment" placeholder="e.g. John Deere Tractor">
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top:16px;">
+                    <label for="op-remarks">Remarks</label>
+                    <textarea id="op-remarks" placeholder="Notes on quality or completion status..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Record</button>
+                </div>
+            </form>
+
+            <!-- FORM 3: Irrigation -->
+            <form id="irrigation-form" style="display:none;">
+                <input type="hidden" id="ir-form-id">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="ir-date">Date</label>
+                        <input type="date" id="ir-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="ir-method">Method</label>
+                        <select id="ir-method" required>
+                            <option value="Drip Irrigation">Drip Irrigation</option>
+                            <option value="Sprinkler">Sprinkler</option>
+                            <option value="Pivot Systems">Pivot Systems</option>
+                            <option value="Flood Irrigation">Flood Irrigation</option>
+                            <option value="Manual Watering">Manual Watering</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ir-qty">Water Quantity (Gallons)</label>
+                        <input type="number" id="ir-qty" required placeholder="e.g. 5000">
+                    </div>
+                    <div class="form-group">
+                        <label for="ir-duration">Duration (Minutes)</label>
+                        <input type="number" id="ir-duration" required placeholder="e.g. 120">
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top:16px;">
+                    <label for="ir-remarks">Remarks</label>
+                    <textarea id="ir-remarks" placeholder="Rain level, water pressure notes..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Record</button>
+                </div>
+            </form>
+
+            <!-- FORM 4: Fertilizer -->
+            <form id="fertilizer-form" style="display:none;">
+                <input type="hidden" id="fe-form-id">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="fe-date">Date</label>
+                        <input type="date" id="fe-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fe-name">Fertilizer Name</label>
+                        <input type="text" id="fe-name" required placeholder="e.g. NPK 10-10-10 or Organic Fish Emulsion">
+                    </div>
+                    <div class="form-group">
+                        <label for="fe-qty">Quantity</label>
+                        <input type="text" id="fe-qty" required placeholder="e.g. 50 lbs or 20 gallons">
+                    </div>
+                    <div class="form-group">
+                        <label for="fe-method">Application Method</label>
+                        <input type="text" id="fe-method" required placeholder="e.g. Soil incorporation, Foliar spray">
+                    </div>
+                    <div class="form-group">
+                        <label for="fe-cost">Cost ($)</label>
+                        <input type="number" step="0.01" id="fe-cost" required placeholder="0.00">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Record</button>
+                </div>
+            </form>
+
+            <!-- FORM 5: Pest and Disease -->
+            <form id="pestdisease-form" style="display:none;">
+                <input type="hidden" id="pd-form-id">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="pd-date">Date Detected</label>
+                        <input type="date" id="pd-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="pd-problem">Problem Identified</label>
+                        <input type="text" id="pd-problem" required placeholder="e.g. Powdery Mildew, Aphids">
+                    </div>
+                    <div class="form-group">
+                        <label for="pd-treatment">Treatment Used</label>
+                        <input type="text" id="pd-treatment" required placeholder="e.g. Neem oil spray, Sulfur powder">
+                    </div>
+                    <div class="form-group">
+                        <label for="pd-qty">Quantity Treatment Used</label>
+                        <input type="text" id="pd-qty" required placeholder="e.g. 1.5 Liters">
+                    </div>
+                    <div class="form-group">
+                        <label for="pd-result">Efficacy Result</label>
+                        <input type="text" id="pd-result" required placeholder="e.g. 100% eradication or under monitoring">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Record</button>
+                </div>
+            </form>
+
+            <!-- FORM 6: Labor Details -->
+            <form id="labor-form" style="display:none;">
+                <input type="hidden" id="la-form-id">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="la-date">Date</label>
+                        <input type="date" id="la-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="la-worker">Worker Name</label>
+                        <input type="text" id="la-worker" required placeholder="e.g. Carlos Rivera">
+                    </div>
+                    <div class="form-group">
+                        <label for="la-work">Work Done / Task</label>
+                        <input type="text" id="la-work" required placeholder="e.g. Harvesting Strawberries">
+                    </div>
+                    <div class="form-group">
+                        <label for="la-hours">Hours Worked</label>
+                        <input type="number" step="0.5" id="la-hours" required placeholder="8">
+                    </div>
+                    <div class="form-group">
+                        <label for="la-wage">Total Wage Paid ($)</label>
+                        <input type="number" step="0.01" id="la-wage" required placeholder="0.00">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Record</button>
+                </div>
+            </form>
+
+            <!-- FORM 7: Machinery Logs -->
+            <form id="machinery-form" style="display:none;">
+                <input type="hidden" id="ma-form-id">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="ma-date">Date</label>
+                        <input type="date" id="ma-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="ma-name">Machine / Equipment Name</label>
+                        <input type="text" id="ma-name" required placeholder="e.g. Kubota Tractor LX">
+                    </div>
+                    <div class="form-group">
+                        <label for="ma-hours">Hours Used</label>
+                        <input type="number" step="0.1" id="ma-hours" required placeholder="e.g. 3.5">
+                    </div>
+                    <div class="form-group">
+                        <label for="ma-fuel">Fuel Consumption</label>
+                        <input type="text" id="ma-fuel" required placeholder="e.g. 5 Gallons Diesel">
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top:16px;">
+                    <label for="ma-maint">Maintenance Inspection Remarks</label>
+                    <input type="text" id="ma-maint" placeholder="e.g. Cleaned air filter, normal engine sound">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Record</button>
+                </div>
+            </form>
+
+            <!-- FORM 8: Harvest Yield Details -->
+            <form id="harvest-form" style="display:none;">
+                <input type="hidden" id="harvest-form-id">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="harvest-date-input">Harvest Date</label>
+                        <input type="date" id="harvest-date-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="harvest-crop-name">Crop Name</label>
+                        <select id="harvest-crop-name" required>
+                            <!-- Auto populated dynamically from registered crops -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="harvest-variety-input">Variety</label>
+                        <input type="text" id="harvest-variety-input" required readonly placeholder="Varietal type (autofilled)">
+                    </div>
+                    <div class="form-group">
+                        <label for="harvest-yield-input">Quantity Yield Produced</label>
+                        <input type="text" id="harvest-yield-input" required placeholder="e.g. 1500 lbs, 30 crates">
+                    </div>
+                    <div class="form-group">
+                        <label for="harvest-grade-input">Quality Grade</label>
+                        <select id="harvest-grade-input" required>
+                            <option value="Premium A">Premium A (First Grade)</option>
+                            <option value="Standard B">Standard B (Second Grade)</option>
+                            <option value="Processing C">Processing C (Industrial Grade)</option>
+                            <option value="Feed Grade">Feed Grade (Animal Feed)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="harvest-storage-input">Storage Location</label>
+                        <input type="text" id="harvest-storage-input" required placeholder="e.g. Barn Room C, Cold room 2">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Record</button>
+                </div>
+            </form>
+
+            <!-- FORM 9: Financial Ledger Log -->
+            <form id="finance-form" style="display:none;">
+                <input type="hidden" id="fi-form-id">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="fi-date-input">Transaction Date</label>
+                        <input type="date" id="fi-date-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fi-type">Transaction Type</label>
+                        <select id="fi-type" required>
+                            <option value="Expense">Expense</option>
+                            <option value="Income">Income</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="fi-category">Category / Description</label>
+                        <input type="text" id="fi-category" required placeholder="e.g. Seeds, Tractor Fuel, Wholesale Crop Sale">
+                    </div>
+                    <div class="form-group">
+                        <label for="fi-amount">Amount ($)</label>
+                        <input type="number" step="0.01" id="fi-amount" required placeholder="0.00">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Record</button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- App JavaScript Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
